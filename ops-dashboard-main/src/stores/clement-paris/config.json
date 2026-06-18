@@ -1,0 +1,51 @@
+{
+  "name": "Clément Paris",
+  "slug": "clement-paris",
+  "envPrefix": "SHOPIFY_STORE_4",
+  "listingEnabled": true,
+  "currency": "EUR",
+  "language": "fr",
+  "skuPrefix": "CP",
+  "titleCase": "french_standard",
+  "bulletStyle": "unicode_dot",
+  "priceMarkupPercent": 0,
+  "priceRounding": {
+    "enabled": true,
+    "strategy": "psych_x4_x9_95"
+  },
+  "audience": {
+    "default": null,
+    "skipDetection": false
+  },
+  "collections": {
+    "mode": "ai_match",
+    "blacklist": [
+      "solde",
+      "soldes",
+      "sale",
+      "nouveautés",
+      "nouveaute",
+      "bestsellers",
+      "tendance",
+      "à venir",
+      "all",
+      "tout",
+      "shop all",
+      "boutique",
+      "promo",
+      "promotion"
+    ]
+  },
+  "descriptionImage": {
+    "enabled": false
+  },
+  "imageResize": {
+    "enabled": true,
+    "width": 1200,
+    "height": 1200,
+    "strategy": "centered_crop"
+  },
+  "slack": {
+    "channelId": ""
+  }
+}

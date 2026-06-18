@@ -1,0 +1,2 @@
+node scripts/update-claude-md.js
+git add CLAUDE.md

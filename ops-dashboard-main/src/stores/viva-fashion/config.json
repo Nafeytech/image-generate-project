@@ -1,0 +1,50 @@
+{
+  "name": "Viva Fashion",
+  "slug": "viva-fashion",
+  "envPrefix": "SHOPIFY_STORE_3",
+  "listingEnabled": true,
+  "currency": "EUR",
+  "language": "en",
+  "skuPrefix": "VF",
+  "titleCase": "strict_capitalize_all",
+  "bulletStyle": "unicode_dot",
+  "priceMarkupPercent": 0,
+  "priceRounding": {
+    "enabled": true,
+    "strategy": "psych_x4_x9_95"
+  },
+  "audience": {
+    "default": null,
+    "skipDetection": false
+  },
+  "collections": {
+    "mode": "gender_plus_ai_match",
+    "genderMapping": {
+      "heren": ["men"],
+      "dames": ["women"],
+      "uniseks": ["men", "women"]
+    },
+    "blacklist": [
+      "sale",
+      "bestsellers",
+      "new",
+      "new arrivals",
+      "trending",
+      "all",
+      "shop all",
+      "featured"
+    ]
+  },
+  "descriptionImage": {
+    "enabled": false
+  },
+  "imageResize": {
+    "enabled": true,
+    "width": 1200,
+    "height": 1200,
+    "strategy": "centered_crop"
+  },
+  "slack": {
+    "channelId": ""
+  }
+}

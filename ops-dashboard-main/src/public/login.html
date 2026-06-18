@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in — Ops Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+      /* Design tokens lifted 1:1 from src/public/index.html so the
+         login screen reads as part of the same product. Only the layout
+         differs — single centered card instead of the dashboard grid. */
+      :root {
+        color-scheme: light dark;
+
+        --bg-base:      #fafafa;
+        --bg-sidebar:   #ffffff;
+        --bg-card:      #ffffff;
+        --bg-surface-1: #ffffff;
+        --bg-surface-2: #f4f4f5;
+        --bg-surface-3: #e4e4e7;
+        --bg-input:        var(--bg-surface-2);
+
+        --text-primary:   #09090b;
+        --text-secondary: #52525b;
+        --text-tertiary:  #a1a1aa;
+
+        --accent:       #2ec4b6;
+        --accent-hover: #239d92;
+        --accent-soft:  rgba(46, 196, 182, 0.10);
+        --accent-glow:  0 0 0 3px rgba(46, 196, 182, 0.18);
+        --accent-ink:   #ffffff;
+
+        --border-subtle: rgba(0, 0, 0, 0.06);
+        --border-strong: rgba(0, 0, 0, 0.10);
+        --shadow-card:        0 1px 2px rgba(0, 0, 0, 0.04);
+
+        --pill-red-bg:     rgba(239, 68, 68, 0.10);
+        --pill-red-text:   #b91c1c;
+
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        --duration-fast: 150ms;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg-base:      #0a0a0e;
+          --bg-sidebar:   #0d0d12;
+          --bg-card:      #13131a;
+          --bg-surface-1: #13131a;
+          --bg-surface-2: #1c1c25;
+          --bg-surface-3: #222230;
+          --bg-input:        var(--bg-surface-2);
+
+          --text-primary:   #f5f5f8;
+          --text-secondary: #a8a8b3;
+          --text-tertiary:  #6b6b78;
+
+          --accent:       #2ec4b6;
+          --accent-hover: #3edbcc;
+          --accent-soft:  rgba(46, 196, 182, 0.10);
+          --accent-glow:  0 0 0 3px rgba(46, 196, 182, 0.18);
+          --accent-ink:   #0a0a0e;
+
+          --border-subtle: rgba(255, 255, 255, 0.06);
+          --border-strong: rgba(255, 255, 255, 0.10);
+          --shadow-card:   none;
+
+          --pill-red-bg:     rgba(248, 113, 113, 0.12);
+          --pill-red-text:   #f87171;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        background: var(--bg-base);
+        color: var(--text-primary);
+        font: 14px/1.5 var(--font-sans);
+        font-feature-settings: "cv11", "ss01", "ss03";
+        -webkit-font-smoothing: antialiased;
+      }
+      body { min-height: 100vh; }
+
+      .wrap {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 380px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 28px 28px 24px;
+        box-shadow: var(--shadow-card);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+        letter-spacing: -0.01em;
+        margin-bottom: 24px;
+      }
+      .brand-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent-soft);
+        flex: 0 0 auto;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--text-primary);
+      }
+      .sub {
+        margin: 0 0 20px;
+        color: var(--text-secondary);
+        font-size: 13px;
+      }
+
+      .field { margin-bottom: 14px; }
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: var(--text-secondary);
+        letter-spacing: 0.01em;
+      }
+      input[type="text"], input[type="password"] {
+        width: 100%;
+        background: var(--bg-surface-2);
+        color: var(--text-primary);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font: inherit;
+        font-size: 14px;
+        transition: border-color var(--duration-fast) var(--ease-out),
+                    box-shadow var(--duration-fast) var(--ease-out);
+      }
+      input[type="text"]:focus, input[type="password"]:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: var(--accent-glow);
+      }
+
+      .btn-primary {
+        width: 100%;
+        background: var(--accent);
+        color: var(--accent-ink);
+        padding: 10px 18px;
+        border-radius: 8px;
+        border: none;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 13px;
+        letter-spacing: 0.01em;
+        box-shadow: 0 0 0 1px rgba(46, 196, 182, 0.30);
+        cursor: pointer;
+        margin-top: 6px;
+        transition: background var(--duration-fast) var(--ease-out),
+                    transform var(--duration-fast) var(--ease-out),
+                    box-shadow var(--duration-fast) var(--ease-out),
+                    opacity var(--duration-fast) var(--ease-out);
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+        transform: scale(1.01);
+        box-shadow: 0 0 0 1px var(--accent), 0 0 16px rgba(46, 196, 182, 0.25);
+      }
+      .btn-primary:focus-visible {
+        outline: none;
+        box-shadow: var(--accent-glow);
+      }
+      .btn-primary:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .error {
+        margin-top: 14px;
+        padding: 8px 12px;
+        background: var(--pill-red-bg);
+        color: var(--pill-red-text);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        font-size: 13px;
+      }
+      .error[hidden] { display: none; }
+
+      .note {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 12px;
+        color: var(--text-tertiary);
+        text-align: center;
+        line-height: 1.5;
+      }
+
+      /* Mobile tweaks — the existing .card already responds to
+         viewport width via max-width + width:100%, so we only need to
+         shave a bit of padding on phones for tighter framing. */
+      @media (max-width: 480px) {
+        .wrap { padding: 16px; }
+        .card { padding: 22px 20px 20px; }
+        h1 { font-size: 18px; }
+      }
+      /* iOS Safari zooms text inputs whose font-size is below 16px on
+         focus. Bumping the form inputs to 16px prevents that zoom-jump
+         the operator would otherwise see when tapping the username
+         field on iPhone. */
+      @media (max-width: 768px) {
+        input[type="text"],
+        input[type="password"] {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <main class="card">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          Ops Dashboard
+        </div>
+        <h1>Sign in</h1>
+        <p class="sub">Sign in with your username and password.</p>
+        <form id="loginForm" autocomplete="on" novalidate>
+          <div class="field">
+            <label for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              autocomplete="username"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              required
+              autofocus
+            />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn-primary" id="submitBtn">Sign in</button>
+          <div class="error" id="errorBox" hidden></div>
+        </form>
+        <p class="note">
+          No account? Ask an admin to create one — there's no self-signup.
+        </p>
+      </main>
+    </div>
+
+    <script>
+      // If a valid session is already in localStorage, bounce to the SPA.
+      const existing = localStorage.getItem("ops_access_token");
+      if (existing) {
+        fetch("/api/auth/me", { headers: { Authorization: `Bearer ${existing}` } })
+          .then((r) => (r.ok ? (location.href = "/") : null))
+          .catch(() => {});
+      }
+
+      const form = document.getElementById("loginForm");
+      const errorBox = document.getElementById("errorBox");
+      const submitBtn = document.getElementById("submitBtn");
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.hidden = false;
+      }
+      function clearError() {
+        errorBox.hidden = true;
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearError();
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        if (!username || !password) {
+          showError("Please enter your username and password.");
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing in…";
+        try {
+          const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+          if (!res.ok) {
+            const body = await res.json().catch(() => ({}));
+            showError(body.error || `Login failed (HTTP ${res.status})`);
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Sign in";
+            return;
+          }
+          const data = await res.json();
+          localStorage.setItem("ops_access_token", data.access_token);
+          if (data.refresh_token) localStorage.setItem("ops_refresh_token", data.refresh_token);
+          if (data.expires_at) localStorage.setItem("ops_expires_at", String(data.expires_at));
+          localStorage.setItem("ops_user", JSON.stringify(data.user));
+          location.href = "/";
+        } catch (err) {
+          showError(`Network error: ${err.message}`);
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign in";
+        }
+      });
+    </script>
+  </body>
+</html>

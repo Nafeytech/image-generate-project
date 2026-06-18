@@ -1,0 +1,29 @@
+{
+  "name": "My Shopify Store",
+  "slug": "my-shopify-store",
+  "envPrefix": "SHOPIFY_STORE_6",
+  "listingEnabled": true,
+  "aiListingEnabled": true,
+  "currency": "PKR",
+  "language": "en",
+  "skuPrefix": "MS",
+  "titleCase": "english_smart",
+  "bulletStyle": "markdown_asterisk",
+  "priceMarkupPercent": 0,
+  "priceRounding": {
+    "enabled": false
+  },
+  "audience": {
+    "default": null,
+    "skipDetection": true
+  },
+  "collections": {
+    "mode": "ai_match",
+    "blacklist": [
+      "sale",
+      "new",
+      "trending",
+      "all"
+    ]
+  }
+}

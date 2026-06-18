@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git commit -m ' *)",
+      "Bash(node --input-type=module -e ' *)",
+      "Bash(git reset *)",
+      "Bash(node scripts/update-claude-md.js)"
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "Luna Mae",
+  "slug": "luna-mae",
+  "envPrefix": "SHOPIFY_STORE_2",
+  "listingEnabled": true,
+  "currency": "EUR",
+  "language": "en",
+  "skuPrefix": "LM",
+  "titleCase": "english_smart",
+  "bulletStyle": "markdown_asterisk",
+  "priceMarkupPercent": 0,
+  "priceRounding": {
+    "enabled": true,
+    "strategy": "psych_x4_x9_95"
+  },
+  "audience": {
+    "default": "women",
+    "skipDetection": true
+  },
+  "collections": {
+    "mode": "ai_match",
+    "blacklist": [
+      "sale",
+      "bestsellers",
+      "new",
+      "new arrivals",
+      "featured",
+      "trending",
+      "coming soon",
+      "back in stock",
+      "all",
+      "shop all"
+    ]
+  },
+  "descriptionImage": {
+    "enabled": true,
+    "position": "middle",
+    "imageIndex": 0
+  },
+  "sizing": {
+    "format": "uk_au_with_letter",
+    "mapping": {
+      "XS": "6 (XS)",
+      "S": "8 (S)",
+      "M": "10 (M)",
+      "L": "12 (L)",
+      "XL": "14 (XL)",
+      "2XL": "16 (2XL)",
+      "3XL": "18 (3XL)"
+    }
+  },
+  "imageResize": {
+    "enabled": true,
+    "width": 960,
+    "height": 1200,
+    "strategy": "centered_crop"
+  },
+  "slack": {
+    "channelId": "C0A2VVCT5HR"
+  }
+}

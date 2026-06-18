@@ -1,0 +1,34 @@
+node_modules/
+
+# Environment / secrets — never commit .env or any variant
+.env
+.env.*
+!.env.example
+
+# Downloaded competitor images, per-run output
+output/
+
+# Persistent run history (run-history.json), AI lister run folders,
+# test outputs, generated images
+data/
+
+# Test outputs from standalone smoke scripts
+test-output*.png
+test-output*.jpg
+
+# Temporary & cache folders
+tmp/
+.tmp/
+*.tmp
+.cache/
+cache/
+
+# Per-store config.json holds non-sensitive metadata only — Shopify
+# Client ID/Secret/URL live in .env behind the envPrefix mapping. These
+# files are tracked so config changes stay reviewable in git. Templates
+# (config.example.json) are tracked too.
+
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/

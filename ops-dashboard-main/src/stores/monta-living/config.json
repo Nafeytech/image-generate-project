@@ -1,0 +1,35 @@
+{
+  "name": "Monta Living",
+  "slug": "monta-living",
+  "envPrefix": "SHOPIFY_STORE_5",
+  "vendor": "Monta Living",
+  "language": "nl",
+  "currency": "EUR",
+  "skuPrefix": "ML",
+  "listingEnabled": false,
+  "aiListingEnabled": true,
+  "syncEnabled": true,
+  "financeEnabled": true,
+  "supplyChainEnabled": true,
+  "sizeChart": { "enabled": false },
+  "collections": {
+    "mode": "ai_match",
+    "blacklist": [
+      "sale",
+      "uitverkoop",
+      "aanbiedingen",
+      "bestsellers",
+      "featured",
+      "uitgelicht",
+      "new",
+      "nieuw",
+      "new arrivals",
+      "trending",
+      "coming soon",
+      "back in stock",
+      "all",
+      "alle producten",
+      "shop all"
+    ]
+  }
+}

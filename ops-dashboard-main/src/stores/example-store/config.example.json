@@ -1,0 +1,97 @@
+{
+  "_comment": "Copy this file to config.json in the same folder, then fill in the real values. config.json is gitignored. No secrets here — Shopify Client ID/Secret/URL go in .env under the prefix you set in envPrefix; the global SLACK_BOT_TOKEN also lives in .env.",
+
+  "name": "Example Store",
+  "slug": "example-store",
+  "envPrefix": "SHOPIFY_STORE_1",
+  "currency": "EUR",
+
+  "_language_doc": "Output language for the AI-generated copy and the in-app casing rules. 'nl' = Dutch (default if omitted) with Dutch Title Case. 'en' = English with English Title Case (a/an/the/of/in/on/at/to/for/and/or/but/with/from stay lowercase mid-title). 'fr' = French sentence case (only first word + proper nouns capitalised). Drives option-name translation (Color/Couleur/Kleur), colour palette (English / Dutch / French base colours), alt-text format (in/voor vs. en/pour), and the 'Output language' line in the AI user prompt.",
+  "language": "nl",
+
+  "_skuPrefix_doc": "Two-letter prefix used when generating SKUs as {prefix}-{6 chars}. Defaults to XX if omitted.",
+  "skuPrefix": "XX",
+
+  "_titleCase_doc": "Optional. Title-casing strategy applied to AI-generated titles. Four recognised values:\n  • dutch_smart           — Dutch articles/prepositions/conjunctions stay lowercase mid-title (de, het, een, van, in, op, met, ...). First word always upper.\n  • english_smart         — English minor words stay lowercase mid-title (a, an, the, of, in, on, at, to, for, and, or, but, with, from). First AND last word always upper.\n  • strict_capitalize_all — every word is capitalised, including short words like the/of/in. Hyphenated compounds get every segment capitalised too.\n  • french_standard       — French sentence case. Only the first word is forced to upper; the rest is passed through so the AI's proper-noun capitalisation (Paris, Clément, etc.) is preserved.\nIf omitted, the dispatcher falls back to language: 'en' → english_smart, 'fr' → french_standard, otherwise dutch_smart.",
+  "titleCase": "english_smart",
+
+  "_bulletStyle_doc": "Optional. Drives how the AI is instructed to render bullet items in body_html.\n  • markdown_asterisk (default) — standard <ul>/<li> structure, default bullet rendering.\n  • unicode_dot                — every list item must be prefixed with the literal '•' (U+2022) inside the HTML, regardless of <ul>/<li>. Use this when the storefront CSS strips or restyles default list bullets.",
+  "bulletStyle": "markdown_asterisk",
+
+  "priceMarkupPercent": 0,
+
+  "_priceRounding_doc": "Optional. If omitted, defaults to enabled with the psych_x4_x9_95 strategy (rounds the post-markup price to the nearest X4.95 / X9.95 with ties going up; 4.95 is the floor). Set enabled=false to send raw post-markup prices.",
+  "priceRounding": {
+    "enabled": true,
+    "strategy": "psych_x4_x9_95"
+  },
+
+  "_audience_doc": "Audience handling. skipDetection=true bypasses the auto-detector and forces audience to 'default' (use this for single-gender stores like a women's-only shop). skipDetection=false (or omitted) runs the detector against the title + description and emits 'heren'/'dames'/'uniseks' (Dutch tokens used by the by_audience collections mode) or 'men'/'women'/'unisex' depending on what the title contains. 'default' is used as the fallback when the detector returns null AND skipDetection is true.",
+  "audience": {
+    "default": null,
+    "skipDetection": false
+  },
+
+  "_collections_doc": "Three modes are supported.\n  • by_audience           — static. Uses 'mapping' (single string or array per audience) to pick handles. No AI call. Kept for backward compat.\n  • ai_match              — fetch the store's full collection list, drop anything in 'blacklist' (case-insensitive title match), let Claude pick up to three handles based on the product type + title. Used by single-audience or mixed-catalog stores (Luna Mae, Clément Paris).\n  • gender_plus_ai_match  — combine: deterministic gender handles from 'genderMapping' (audience → handles) PLUS up to three AI-picked product-type handles. The AI candidate list has the gender handles AND the blacklist filtered out, so the AI never duplicates the gender pick or proposes a Sale/Bestsellers curation. If no product-type collections exist yet in Shopify, the gender handles alone still ship the product. Used by multi-audience stores (Refined Amsterdam, Viva Fashion).\nIn every mode, custom (manual) collections are joined via the API; smart collections are skipped with a warning; missing handles warn but never block the upload.",
+  "collections": {
+    "mode": "gender_plus_ai_match",
+    "_mapping_doc": "Used only by mode=by_audience (legacy).",
+    "mapping": {
+      "heren": ["heren"],
+      "dames": ["dames"],
+      "uniseks": ["heren", "dames"]
+    },
+    "_genderMapping_doc": "Used only by mode=gender_plus_ai_match. Same shape as 'mapping' but semantically separate so the resolver can subtract these handles from the AI's candidate list.",
+    "genderMapping": {
+      "heren": ["heren"],
+      "dames": ["dames"],
+      "uniseks": ["heren", "dames"]
+    },
+    "blacklist": [
+      "sale",
+      "bestsellers",
+      "new",
+      "new arrivals",
+      "featured",
+      "trending",
+      "coming soon",
+      "back in stock",
+      "all",
+      "shop all"
+    ]
+  },
+
+  "_slack_doc": "Optional. Slack channel ID (NOT name) used by the 'Quote Supplier in Slack' button. Find it in the channel's Slack URL: the part starting with C... or G.... Invite your Slack app's bot to the channel before sending. Omit the slack block (or leave channelId empty) to disable the button for this store.",
+  "slack": {
+    "channelId": "CXXXXXXXXXX"
+  },
+
+  "_imageResize_doc": "Optional. When enabled, every downloaded competitor image is centre-cropped + scaled to width × height before upload via the 'sharp' library. strategy='centered_crop' uses fit:'cover' + position:'center' (the longer axis is cropped equally on both edges, then the result is scaled to the exact target box). Format is preserved when possible (PNG → PNG, GIF → GIF); JPEG/WebP/AVIF round-trip as JPEG q90. Omit the block (or set enabled=false) to skip resizing entirely. 1200x1200 is a good default for square catalogs; 960x1200 (4:5) suits portrait fashion shoots.",
+  "imageResize": {
+    "enabled": true,
+    "width": 1200,
+    "height": 1200,
+    "strategy": "centered_crop"
+  },
+
+  "_descriptionImage_doc": "Optional. When enabled, the uploader inserts the {{DESCRIPTION_IMAGE}} placeholder between the description paragraph and the second H3 of body_html, then replaces it with an <img> tag pointing at one of the uploaded product images after they hit the Shopify CDN. imageIndex 0 = the first uploaded image (typically the hero). position is informational for now; only 'middle' is implemented. Default if omitted: enabled=false (no image inserted, no second update call).",
+  "descriptionImage": {
+    "enabled": false,
+    "position": "middle",
+    "imageIndex": 0
+  },
+
+  "_sizing_doc": "Optional. Per-store size-axis format. The uploader applies sizing.mapping to size variant values before pushing to Shopify. Keys are letter sizes (XS/S/M/L/XL/2XL/3XL) and values are the formatted strings. XXL/XXXL aliases are normalised to 2XL/3XL. If the source size is a number (e.g. '10'), the uploader reverse-looks-up the entry whose formatted string starts with that number. Omit the sizing block to keep raw source sizes (Refined behaviour).",
+  "sizing": {
+    "format": "uk_au_with_letter",
+    "mapping": {
+      "XS": "6 (XS)",
+      "S": "8 (S)",
+      "M": "10 (M)",
+      "L": "12 (L)",
+      "XL": "14 (XL)",
+      "2XL": "16 (2XL)",
+      "3XL": "18 (3XL)"
+    }
+  }
+}

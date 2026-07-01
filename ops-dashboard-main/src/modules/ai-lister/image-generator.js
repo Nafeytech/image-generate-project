@@ -43,19 +43,21 @@ const gemini = imageApiKey
 const TRUE_COMPOSITING = `[TRUE COMPOSITING MODE - ZERO HALLUCINATION]
 CRITICAL: You are acting strictly as an image compositor, NOT an artist.
 1. DO NOT ADD ANY EXTRA OBJECTS, shapes, geometric forms, cones, plates, or decorative elements behind, near, or attached to the product.
-2. The product must be cleanly placed against the background. ABSOLUTELY NO extra elements should be visible behind the bulb, mount, or rods.
-3. You must not "fill in" or hallucinate details that are not in the reference. If there is empty space, leave it empty.`;
+2. The product must be cleanly placed against the background. ABSOLUTELY NO extra elements should be visible behind the shade, inside the shade, mount, or rods.
+3. You must not "fill in" or hallucinate details that are not in the reference. If there is empty space, leave it empty.
+4. STRICTLY FORBIDDEN: Do NOT add, reveal, or invent any bulb, light socket, LED strip, or any internal light source component inside the shade — even when the lamp is OFF. The interior of the shade must remain as it appears in the reference image.`;
 
 const PRODUCT_FIDELITY_BLOCK = `PRODUCT FIDELITY (strict):
-- 100% Exact Copy: Match the reference image EXACTLY for: mount material and color, body color and finish, proportions, and all hardware details.
-- Zero Hallucination: Do not add any new parts, shapes, or attachments. Do not alter the silhouette.
-- Material Accuracy: Preserve the exact reflections, brushed/polished textures, and glass/acrylic transparency.
-- Shape Lock: The exact structural geometry must be preserved without any warping or mutation.
+- 100% Exact Copy: Match the reference image EXACTLY for: mount material and color, body color and finish, proportions, shape, and all hardware details.
+- Zero Hallucination: Do not add any new parts, shapes, attachments, or internal components. Do not alter the silhouette or open/reveal the inside of the shade.
+- GLASS SHADE RULE: The glass/acrylic shade must be rendered as a solid, opaque-looking shell — do NOT make it transparent to show interior components. Interior is always hidden.
+- Material Accuracy: Preserve the exact reflections, brushed/polished textures, and glass finish.
+- Shape Lock: The exact structural geometry must be preserved without any warping or mutation. The product shape in the output MUST be identical to the reference shape.
 ${TRUE_COMPOSITING}`;
 
-const REFERENCE_INTRO = `[SUBJECT PRESERVATION: MAXIMUM STRICTNESS] I have provided a reference image of a product. Your ONLY job is to extract this EXACT product and place it in the requested scene. You are FORBIDDEN from altering the product's design, shape, dimensions, geometry, or features in any way.`;
+const REFERENCE_INTRO = `[SUBJECT PRESERVATION: MAXIMUM STRICTNESS] I have provided a reference image of a product. Your ONLY job is to recreate this EXACT product in the requested scene. You are FORBIDDEN from altering the product's design, shape, dimensions, geometry, silhouette, or any features in any way. The product in your output MUST be a pixel-perfect recreation of the reference product — same shape, same proportions, same mount, same shade structure.`;
 
-const COLOR_PRESERVATION = (color) => `The base/body color should be exactly ${color}. Every other part (shade, diffuser, mounting hardware) MUST perfectly match the reference image. If the reference shows a gold mount, you must generate a gold mount. Recreate this exact lamp from the reference image with all its details and materials preserved.`;
+const COLOR_PRESERVATION = (color) => `COLOR RULE: The glass shade/body color should reflect the ${color} color tone — this means a tint/hue shift applied to the glass material only. DO NOT change the shape, structure, size, or mount of the product. The mount hardware color must exactly match the reference. The shade shape must be identical to the reference — only the glass color/tint changes.`;
 
 const COMPOSITION_BASE = `Centered, 70% fill on solid #D7D7D7 background. Cast natural soft drop shadows on the background that match the lighting direction — realistic, photographic shadows, not flat or cartoony.`;
 
@@ -67,12 +69,19 @@ const RENDERING_QUALITY_BLOCK = `RENDERING QUALITY (strict):
 - No grain, no blur, no watercolor effect, no pixelation, no halo, no smear, no plaster, no stucco, no speckle anywhere on the product or backdrop`;
 
 // Hero placement per lamp type
+const HERO_OFF_RULE = `HERO OFF CRITICAL RULES (read carefully before generating):
+- The lamp is SWITCHED OFF. There is NO light emission, NO glow, NO illuminated diffuser.
+- The glass shade appears exactly as in the reference but WITHOUT any internal glow.
+- STRICTLY FORBIDDEN: Do NOT add, reveal, or make visible any bulb, LED, light socket, or internal component inside the shade. The shade interior must NOT become transparent or show anything inside it.
+- The shade should appear as a solid matte/translucent shell with no emission — like an unlit glass sculpture.
+- Every physical detail (shape, mount, hardware, shade structure) MUST be identical to the reference image. The ONLY difference from Hero ON is the absence of light/glow.`;
+
 const HERO_PLACEMENT = {
-  ceiling_light: { scene: "Photographed from slightly below at an upward angle, diffuser/bottom of lamp clearly visible. The canopy and mounting plate attach DIRECTLY into the seamless #D7D7D7 studio backdrop — there is NO ceiling surface rendered, no plaster, no stucco, no architectural ceiling material, no painted ceiling area around the mount. The mount is set against pure flat clean studio sweep, exactly like a Lumens/YLighting product catalog shot.", lighting: "Warm studio lighting.", on: "Lamp ON with warm glow from the diffuser.", off: "Lamp is OFF, no glow, no light emission." },
-  table_lamp:    { scene: "Standing on an invisible surface, photographed straight on at eye level. Full lamp visible including base.", lighting: "Studio lighting.", on: "Lamp ON with warm glow through the shade.", off: "Lamp is OFF, no glow, no light emission." },
-  wall_light:    { scene: "Show it mounted strictly flush against a wall, photographed straight on at eye level. DO NOT render any mounting hardware, plates, or brackets behind the product unless they are explicitly visible in the original reference. Light glow visible on the wall surface.", lighting: "", on: "Lamp ON with warm glow spreading on the wall.", off: "Lamp is OFF, no glow, no light emission." },
-  pendant_light: { scene: "Hanging from above, photographed straight on at eye level. Cord, chain, or wire visible above the fixture.", lighting: "Studio lighting.", on: "Lamp ON with warm glow.", off: "Lamp is OFF, no glow, no light emission." },
-  floor_lamp:    { scene: "Standing on an invisible floor, photographed straight on at eye level. Full height visible.", lighting: "Studio lighting.", on: "Lamp ON with warm glow.", off: "Lamp is OFF, no glow, no light emission." },
+  ceiling_light: { scene: "Photographed from slightly below at an upward angle, diffuser/bottom of lamp clearly visible. The canopy and mounting plate attach DIRECTLY into the seamless #D7D7D7 studio backdrop — there is NO ceiling surface rendered, no plaster, no stucco, no architectural ceiling material, no painted ceiling area around the mount. The mount is set against pure flat clean studio sweep, exactly like a Lumens/YLighting product catalog shot.", lighting: "Warm studio lighting.", on: "Lamp ON with warm glow from the diffuser.", off: `Lamp is OFF — no glow, no light emission, no visible bulb or internal components. ${HERO_OFF_RULE}` },
+  table_lamp:    { scene: "Standing on an invisible surface, photographed straight on at eye level. Full lamp visible including base.", lighting: "Studio lighting.", on: "Lamp ON with warm glow through the shade.", off: `Lamp is OFF — no glow, no light emission, no visible bulb. ${HERO_OFF_RULE}` },
+  wall_light:    { scene: "Show it mounted strictly flush against a wall, photographed straight on at eye level. DO NOT render any mounting hardware, plates, or brackets behind the product unless they are explicitly visible in the original reference. No glow on the wall surface.", lighting: "", on: "Lamp ON with warm glow spreading on the wall.", off: `Lamp is OFF — no glow on wall, no light emission, no visible bulb or internal component. ${HERO_OFF_RULE}` },
+  pendant_light: { scene: "Hanging from above, photographed straight on at eye level. Cord, chain, or wire visible above the fixture.", lighting: "Studio lighting.", on: "Lamp ON with warm glow.", off: `Lamp is OFF — no glow, no visible bulb. ${HERO_OFF_RULE}` },
+  floor_lamp:    { scene: "Standing on an invisible floor, photographed straight on at eye level. Full height visible.", lighting: "Studio lighting.", on: "Lamp ON with warm glow.", off: `Lamp is OFF — no glow, no visible bulb. ${HERO_OFF_RULE}` },
 };
 HERO_PLACEMENT.desk_lamp = HERO_PLACEMENT.table_lamp;
 
@@ -460,7 +469,7 @@ const editMultiRef = async (refs, prompt, fallbackPrompt, isLifestyle = false) =
 // Main Pipeline: generateAllImages
 // ============================================================================
 
-export async function generateAllImages(productData, lampDescription, outputDir, productTitle, referenceImageMap, onImage, referenceFilesByColor) {
+export async function generateAllImages(productData, lampDescription, outputDir, productTitle, referenceImageMap, onImage, referenceFilesByColor, shouldCancel, signal) {
   const allColors = productData.colors || [{ name: "default", hex: null }];
   const colors = allColors.filter((c) => !isLightColor(c.name));
   const effectiveColors = colors.length > 0 ? colors : allColors.slice(0, 1);
@@ -496,6 +505,7 @@ export async function generateAllImages(productData, lampDescription, outputDir,
     console.log(`[ai-lister] ══════════════════════════════════════════════════════`);
 
     for (const templateKey of IMAGE_ORDER) {
+      if (shouldCancel && shouldCancel()) throw Object.assign(new Error("cancelled"), { code: "CANCELLED" });
       const template = IMAGE_TEMPLATES[templateKey];
       imageCounter++;
       const filename = `${titleSlug}-${imageCounter}.jpg`;
@@ -514,24 +524,22 @@ export async function generateAllImages(productData, lampDescription, outputDir,
               basePrompt = getHeroPrompt("hero_on", productData.lamp_type, color.name);
               if (colorRefs.length > 0) {
                 effectiveRefs = [...colorRefs];
-                if (styleReferencePath && styleReferencePath !== colorRefs[0].path) {
-                  effectiveRefs.push({
-                    path: styleReferencePath, type: "studio", role: "style-anchor",
-                    detailConfidence: "high", linkSource: "style-anchor"
-                  });
-                  basePrompt += `\n\nCRITICAL ALIGNMENT: You MUST perfectly match the product scale, camera angle, and composition of the 'style-anchor' image. DO NOT copy the style-anchor's color. Just match its geometry and framing exactly.`;
-                }
+                // NOTE: Do NOT use another color's hero_on as style-anchor here.
+                // Cross-color style anchoring causes the AI to merge product designs.
+                // Each color must be generated independently from its own reference.
               }
             } else if (templateKey === "hero_off") {
               const heroOnRef = heroOnPathByColor[color.name];
-              basePrompt = `This is an img2img generation. Replicate the EXACT SAME product geometry, angle, and framing as the reference image. The ONLY change is that the lamp is now turned OFF.
-CRITICAL RULES for the unlit diffuser:
-1. The diffuser/bulb MUST be a uniform, solid milky-white or light-grey.
-2. DO NOT make the diffuser dark grey or black.
-3. DO NOT add any circles, rings, lines, or patterns to the diffuser surface. It must be completely plain and smooth.
+              basePrompt = `This is an img2img generation. Your task: reproduce this EXACT product with the lamp switched OFF.
 
-CRITICAL RULES for hardware:
-DO NOT add any screws, bolts, seams, clips, or new hardware features to the ceiling mount or base. The hardware must remain 100% physically identical to the reference image. Keep the exact same background color (#D7D7D7).
+${HERO_OFF_RULE}
+
+SHAPE PRESERVATION (CRITICAL):
+- The product shape in your output MUST be a 100% identical replica of the reference image shape.
+- Do NOT deform, widen, narrow, or alter the glass shade silhouette in any way.
+- The glass shade should look like an unlit version of itself — same solid glass shell, just without any internal glow.
+- Background: same solid #D7D7D7 as reference.
+- Hardware (mount, screws, bracket): DO NOT add, remove, or alter any hardware. It must be 100% physically identical to the reference image.
 
 ${PRODUCT_FIDELITY_BLOCK}
 
@@ -554,13 +562,9 @@ ${RENDERING_QUALITY_BLOCK}`;
               basePrompt = getHeroPrompt("lifestyle", productData.lamp_type, color.name);
               if (colorRefs.length > 0) {
                 effectiveRefs = [...colorRefs];
-                if (lifestyleMasterPath) {
-                  effectiveRefs.push({
-                    path: lifestyleMasterPath, type: "lifestyle", role: "style-anchor",
-                    detailConfidence: "high", linkSource: "style-anchor"
-                  });
-                  basePrompt += `\n\nCRITICAL ALIGNMENT: Match the exact same room setup, perspective, and product scale as the 'style-anchor' image.`;
-                }
+                // NOTE: Do NOT use another color's lifestyle image as style-anchor.
+                // Cross-color lifestyle anchors cause product design bleeding between variants.
+                // Each color must use only its own reference for product fidelity.
               }
             }
 

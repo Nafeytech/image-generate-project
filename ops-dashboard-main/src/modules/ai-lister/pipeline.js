@@ -603,6 +603,7 @@ export async function runPipeline({
           });
           emitMeta();
         },
+        null,
         shouldCancel,
         signal,
       );
